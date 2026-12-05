@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ИИ в образовании — лонгрид</title>
+<style>
+  :root{
+    --bg:#0f1115; --panel:#171a21; --text:#e8eaf0; --muted:#9aa3b2;
+    --accent:#6ea8fe; --accent2:#7ee0c1; --line:#262b36; --max:1180px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:"Inter","Segoe UI",Roboto,Arial,sans-serif;line-height:1.65;font-size:17px}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  #progress{position:fixed;top:0;left:0;height:3px;width:0;
+    background:linear-gradient(90deg,var(--accent),var(--accent2));z-index:100}
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+
+  .hero{padding:96px 0 64px;border-bottom:1px solid var(--line);
+    background:radial-gradient(900px 400px at 20% -10%, rgba(110,168,254,.18), transparent 60%)}
+  .eyebrow{color:var(--accent2);text-transform:uppercase;letter-spacing:.14em;
+    font-size:12px;font-weight:700;margin-bottom:18px}
+  h1{font-size:clamp(32px,5vw,56px);line-height:1.1;margin:0 0 20px;font-weight:800}
+  .lead{font-size:clamp(17px,2vw,20px);color:var(--muted);max-width:780px;margin:0}
+  .meta{margin-top:28px;color:var(--muted);font-size:14px;display:flex;gap:18px;flex-wrap:wrap}
+
+  .layout{display:grid;grid-template-columns:240px 1fr;gap:56px;padding:56px 0 96px}
+  @media(max-width:900px){.layout{grid-template-columns:1fr;gap:24px}}
+
+  .toc{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);overflow:auto}
+  .toc h2{font-size:12px;text-transform:uppercase;letter-spacing:.14em;color:var(--muted);margin:0 0 12px}
+  .toc ol{list-style:none;margin:0;padding:0;border-left:1px solid var(--line)}
+  .toc li a{display:block;padding:8px 0 8px 16px;color:var(--muted);font-size:14px;
+    border-left:2px solid transparent;margin-left:-1px}
+  .toc li a.active{color:var(--text);border-left-color:var(--accent);background:rgba(110,168,254,.06)}
+  .toc li a:hover{color:var(--text);text-decoration:none}
+
+  article section{margin-bottom:56px;scroll-margin-top:24px}
+  h2{font-size:clamp(24px,3vw,32px);line-height:1.2;margin:0 0 16px;font-weight:750}
+  h3{font-size:20px;margin:28px 0 10px}
+  p{margin:0 0 16px}
+  .muted{color:var(--muted)}
+  .divider{height:1px;background:var(--line);margin:40px 0}
+
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin:24px 0}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+  .card .num{font-size:26px;font-weight:800;color:var(--accent2);line-height:1.2}
+  .card .cap{color:var(--muted);font-size:14px;margin-top:8px}
+
+  blockquote{margin:24px 0;padding:18px 22px;border-left:3px solid var(--accent);
+    background:var(--panel);border-radius:0 12px 12px 0;font-size:18px}
+  blockquote cite{display:block;margin-top:10px;color:var(--muted);font-size:14px;font-style:normal}
+
+  .video{position:relative;padding-top:56.25%;border-radius:14px;overflow:hidden;
+    border:1px solid var(--line);background:var(--panel);margin:24px 0}
+  .video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+
+  .timeline{position:relative;margin:28px 0 0;padding-left:28px;border-left:2px solid var(--line)}
+  .timeline .item{position:relative;margin-bottom:24px}
+  .timeline .item::before{content:"";position:absolute;left:-35px;top:6px;width:12px;height:12px;
+    border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px rgba(110,168,254,.15)}
+  .timeline .date{color:var(--accent2);font-size:13px;font-weight:700;letter-spacing:.04em}
+
+  table{width:100%;border-collapse:collapse;margin:24px 0;font-size:15px}
+  th,td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.06em}
+  tbody tr:hover{background:var(--panel)}
+
+  .note{background:rgba(126,224,193,.08);border:1px solid rgba(126,224,193,.25);
+    padding:16px 18px;border-radius:12px;margin:20px 0;font-size:15px}
+  .note b{color:var(--accent2)}
+
+  .diagram{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin:24px 0}
+  .diagram svg{width:100%;height:auto;display:block}
+
+  .sources{list-style:none;padding:0;margin:16px 0;counter-reset:src}
+  .sources li{counter-increment:src;padding:12px 0;border-bottom:1px solid var(--line);display:flex;gap:14px}
+  .sources li::before{content:"["counter(src)"]";color:var(--muted);font-variant-numeric:tabular-nums}
+
+  .reveal{opacity:0;transform:translateY(14px);transition:opacity .5s ease, transform .5s ease}
+  .reveal.in{opacity:1;transform:none}
+  @media (prefers-reduced-motion: reduce){.reveal{opacity:1;transform:none}}
+
+  #toTop{position:fixed;right:24px;bottom:24px;width:44px;height:44px;border-radius:50%;
+    border:1px solid var(--line);background:var(--panel);color:var(--text);cursor:pointer;
+    font-size:18px;opacity:0;pointer-events:none;transition:.2s;z-index:50}
+  #toTop.show{opacity:1;pointer-events:auto}
+  #toTop:hover{border-color:var(--accent)}
+  footer{border-top:1px solid var(--line);padding:28px 0 48px;color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Лонгрид · Интернет-технологии</div>
+    <h1>Искусственный интеллект в образовании: от массового обучения к персональному</h1>
+    <p class="lead">Что уже умеют модели машинного обучения, как они меняют школу и вуз — и где проходят границы разумного применения.</p>
+    <div class="meta">
+      <span>Автор: Жарков Н.А.</span>
+      <span>Группа ИДМ-26-03</span>
+      <span>2026</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap layout">
+  <nav class="toc" aria-label="Оглавление">
+    <h2>Содержание</h2>
+    <ol>
+      <li><a href="#problem">Проблема</a></li>
+      <li><a href="#what">Что такое ИИ и МО</a></li>
+      <li><a href="#usecases">Применения</a></li>
+      <li><a href="#cases">Кейсы</a></li>
+      <li><a href="#risks">Риски</a></li>
+      <li><a href="#results">Выводы</a></li>
+      <li><a href="#sources">Источники</a></li>
+    </ol>
+  </nav>
+
+  <article>
+    <section id="problem">
+      <h2>Проблема: учить всех одинаково больше не работает</h2>
+      <p>Массовая школа и университет построены вокруг единой программы: один материал, один темп, один экзамен. Такая модель эффективна для охвата, но плохо учитывает различия между учащимися. Одним нужно больше времени, другим — более сложные задачи, третьим — другой способ объяснения.</p>
+      <p>Преподаватель физически не может дать каждому персональную обратную связь: в классе 25–30 человек, в потоке — сотни студентов. В результате часть учащихся теряет мотивацию, а преподаватель тратит основное время на рутину — проверку типовых заданий и ответы на одинаковые вопросы.</p>
+      <div class="cards">
+        <div class="card"><div class="num">1 программа</div><div class="cap">на всех учащихся</div></div>
+        <div class="card"><div class="num">25–30</div><div class="cap">человек в классе</div></div>
+        <div class="card"><div class="num">часы</div><div class="cap">на рутинную проверку</div></div>
+      </div>
+      <blockquote>
+        Персонализация — главный дефицитный ресурс образования. Именно его и пытаются закрыть технологии искусственного интеллекта.
+        <cite>— постановка проблемы</cite>
+      </blockquote>
+    </section>
+
+    <div class="divider"></div>
+
+    <section id="what">
+      <h2>Что такое искусственный интеллект и машинное обучение</h2>
+      <p>Искусственный интеллект — область информатики, которая создаёт системы, выполняющие задачи, традиционно требующие человеческого интеллекта: понимание языка, распознавание образов, принятие решений. Машинное обучение — раздел ИИ, где система учится на данных, а не по жёстко заданным правилам.</p>
+      <p>Для образования важны три свойства таких систем: они работают с большими объёмами данных, адаптируются под конкретного пользователя и работают круглосуточно. Именно это делает возможным персональный подход в масштабе.</p>
+      <div class="diagram">
+        <svg viewBox="0 0 900 220" role="img" aria-label="Схема: данные, модель, интерфейс, учащийся и преподаватель">
+          <defs>
+            <marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+              <path d="M0,0 L8,3 L0,6 Z" fill="#6ea8fe"/>
+            </marker>
+          </defs>
+          <g font-family="Inter, Arial, sans-serif" font-size="15" fill="#e8eaf0">
+            <rect x="20" y="80" width="150" height="60" rx="12" fill="#171a21" stroke="#262b36"/>
+            <text x="95" y="115" text-anchor="middle">Данные</text>
+            <rect x="230" y="80" width="150" height="60" rx="12" fill="#171a21" stroke="#262b36"/>
+            <text x="305" y="115" text-anchor="middle">Модель</text>
+            <rect x="440" y="80" width="170" height="60" rx="12" fill="#171a21" stroke="#262b36"/>
+            <text x="525" y="115" text-anchor="middle">Интерфейс</text>
+            <rect x="670" y="20" width="190" height="60" rx="12" fill="#171a21" stroke="#262b36"/>
+            <text x="765" y="55" text-anchor="middle">Учащийся</text>
+            <rect x="670" y="140" width="190" height="60" rx="12" fill="#171a21" stroke="#262b36"/>
+            <text x="765" y="175" text-anchor="middle">Преподаватель</text>
+            <line x1="170" y1="110" x2="225" y2="110" stroke="#6ea8fe" stroke-width="2" marker-end="url(#ar)"/>
+            <line x1="380" y1="110" x2="435" y2="110" stroke="#6ea8fe" stroke-width="2" marker-end="url(#ar)"/>
+            <line x1="610" y1="110" x2="665" y2="60" stroke="#6ea8fe" stroke-width="2" marker-end="url(#ar)"/>
+            <line x1="610" y1="110" x2="665" y2="165" stroke="#6ea8fe" stroke-width="2" marker-end="url(#ar)"/>
+            <text x="95" y="170" text-anchor="middle" fill="#9aa3b2" font-size="12">ответы, действия</text>
+            <text x="305" y="170" text-anchor="middle" fill="#9aa3b2" font-size="12">прогноз, рекомендация</text>
+          </g>
+        </svg>
+      </div>
+      <p class="muted">Рис. 1. Упрощённая схема работы образовательного ИИ-сервиса.</p>
+    </section>
+
+    <div class="divider"></div>
+
+    <section id="usecases">
+      <h2>Пять применений, которые уже работают</h2>
+      <div class="cards">
+        <div class="card"><div class="num">Адаптивное обучение</div><div class="cap">подбор заданий под текущий уровень учащегося</div></div>
+        <div class="card"><div class="num">Интеллектуальные тьюторы</div><div class="cap">диалоговые ассистенты, объясняющие материал</div></div>
+        <div class="card"><div class="num">Автопроверка</div><div class="cap">тесты, задачи, код — без ручной рутины</div></div>
+        <div class="card"><div class="num">Аналитика</div><div class="cap">раннее выявление отстающих</div></div>
+        <div class="card"><div class="num">Генерация контента</div><div class="cap">задания, примеры, конспекты</div></div>
+      </div>
+      <p>Каждое из направлений решает свою задачу. Адаптивные системы отвечают на вопрос «что дать дальше», тьюторы — «как объяснить», автопроверка снимает нагрузку, аналитика помогает преподавателю вовремя вмешаться, а генерация контента ускоряет подготовку материалов.</p>
+    </section>
+
+    <div class="divider"></div>
+
+    <section id="cases">
+      <h2>Кейсы</h2>
+      <p>В мировой практике уже есть работающие примеры. Платформа Khan Academy развивает ИИ-ассистента Khanmigo, который помогает ученику разобраться в задаче, не выдавая готовый ответ. Сервисы изучения языков используют генеративные модели для диалоговой практики. Университеты применяют аналитику обучения, чтобы выявлять студентов группы риска и оценивать эффективность курсов.</p>
+      <p>В российских вузах ИИ чаще всего встроен в электронные образовательные среды: рекомендации материалов, автоматическая проверка тестов, отчёты об активности. Массовое внедрение сдерживают вопросы нормативного регулирования, подготовки преподавателей и доверия к автоматическим решениям.</p>
+      <div class="video">
+        <iframe src="https://rutube.ru/play/embed/a8a987f88bb896ef2cb6149313d7de18"
+          title="Искусственный интеллект в образовании"
+          allow="clipboard-write; autoplay; fullscreen"
+          allowfullscreen loading="lazy"></iframe>
+      </div>
+      <p class="muted">Видеолекция «Искусственный интеллект в образовании» (проект «Урок цифры», RUTUBE).</p>
+    </section>
+
+    <div class="divider"></div>
+
+    <section id="risks">
+      <h2>Риски и ограничения</h2>
+      <table>
+        <thead><tr><th>Риск</th><th>В чём проблема</th><th>Что делать</th></tr></thead>
+        <tbody>
+          <tr><td>Академическая честность</td><td>ИИ выполняет задания вместо учащегося</td><td>Пересмотр форм контроля, устная защита</td></tr>
+          <tr><td>Приватность</td><td>Обработка чувствительных образовательных данных</td><td>Обезличивание, локальные модели, политики доступа</td></tr>
+          <tr><td>Смещения</td><td>Модель воспроизводит предубеждения из данных</td><td>Проверка на разных группах, человеческий надзор</td></tr>
+          <tr><td>Зависимость</td><td>Снижение самостоятельности мышления</td><td>Дозированное использование, обучение критическому мышлению</td></tr>
+          <tr><td>Качество обратной связи</td><td>Ошибки и «галлюцинации» модели</td><td>Проверка преподавателем, ограничение тем</td></tr>
+        </tbody>
+      </table>
+      <div class="note"><b>Главное:</b> ИИ должен помогать преподавателю, а не заменять его. Решения, влияющие на оценку и судьбу учащегося, требуют человека в контуре.</div>
+    </section>
+
+    <div class="divider"></div>
+
+    <section id="results">
+      <h2>Выводы</h2>
+      <div class="timeline">
+        <div class="item"><div class="date">Сейчас</div><div>ИИ автоматизирует рутину: проверку, подбор заданий, ответы на типовые вопросы.</div></div>
+        <div class="item"><div class="date">Ближайшие годы</div><div>Персональные траектории и тьюторы станут массовыми, а аналитика — стандартом вуза.</div></div>
+        <div class="item"><div class="date">Условие успеха</div><div>Защита данных, прозрачность алгоритмов и сохранение ведущей роли преподавателя.</div></div>
+      </div>
+      <div class="note"><b>Главный вывод:</b> наибольшее влияние на образование окажут большие языковые модели, аналитика обучения и адаптивные платформы — вместе они впервые делают персонализацию экономически возможной.</div>
+    </section>
+
+    <div class="divider"></div>
+
+    <section id="sources">
+      <h2>Источники</h2>
+      <ul class="sources">
+        <li><a href="https://www.unesco.org/en/articles/guidance-generative-ai-education-and-research" target="_blank" rel="noopener">UNESCO. Guidance for Generative AI in Education and Research. — 2023.</a></li>
+        <li><a href="https://www.oecd.org/education/" target="_blank" rel="noopener">OECD. Artificial Intelligence and the Future of Skills. — 2023.</a></li>
+        <li><a href="https://www.springer.com/gp/book/9789811365059" target="_blank" rel="noopener">Holmes W. et al. Artificial Intelligence in Education. — Springer, 2019.</a></li>
+        <li><a href="https://educationaltechnologyjournal.springeropen.com/articles/10.1186/s41239-019-0171-0" target="_blank" rel="noopener">Zawacki-Richter O. et al. Systematic review of research on AI in higher education. — 2019.</a></li>
+        <li><a href="https://rutube.ru/video/fc684fd328ee90bd156e5f6df0c1956b/" target="_blank" rel="noopener">ИИ в образовании: принцип работы и применение. — Институт образования НИУ ВШЭ, RUTUBE.</a></li>
+        <li><a href="https://rutube.ru/video/a8a987f88bb896ef2cb6149313d7de18/" target="_blank" rel="noopener">Видеолекция «Искусственный интеллект в образовании». — «Урок цифры», RUTUBE.</a></li>
+        <li><a href="https://www.khanmigo.ai/" target="_blank" rel="noopener">Khanmigo — ИИ-ассистент Khan Academy (практический кейс).</a></li>
+      </ul>
+    </section>
+  </article>
+</div>
+
+<footer>
+  <div class="wrap">Учебный проект · Интернет-технологии · МГТУ «СТАНКИН» · 2026</div>
+</footer>
+
+<button id="toTop" title="Наверх" aria-label="Наверх">↑</button>
+
+<script>
+  const bar = document.getElementById('progress');
+  const toTop = document.getElementById('toTop');
+  function onScroll(){
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + '%';
+    toTop.classList.toggle('show', h.scrollTop > 600);
+  }
+  document.addEventListener('scroll', onScroll, {passive:true});
+  onScroll();
+  toTop.addEventListener('click', () => window.scrollTo({top:0, behavior:'smooth'}));
+
+  const links = [...document.querySelectorAll('.toc a')];
+  const map = new Map(links.map(a => [a.getAttribute('href').slice(1), a]));
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        links.forEach(a => a.classList.remove('active'));
+        const a = map.get(e.target.id);
+        if (a) a.classList.add('active');
+      }
+    });
+  }, {rootMargin:'-30% 0px -60% 0px'});
+  document.querySelectorAll('article section').forEach(s => obs.observe(s));
+
+  // плавное появление блоков
+  const revealObs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); });
+  }, {threshold: 0.12});
+  document.querySelectorAll('.card, .note, .timeline .item, .diagram').forEach(el => {
+    el.classList.add('reveal');
+    revealObs.observe(el);
+  });
+</script>
+</body>
+</html>
